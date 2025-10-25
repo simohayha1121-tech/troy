@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Actualización del sistema</title>
+<style>
+  body{font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial; display:flex;align-items:center;justify-content:center;height:100vh;background:#071026;color:#e6eef8;margin:0}
+  .card{width:340px;padding:20px;border-radius:12px;background:linear-gradient(180deg,#08142a,#061022);box-shadow:0 8px 30px rgba(2,6,23,0.6);text-align:center}
+  h1{font-size:18px;margin:0 0 12px}
+  .file{font-size:13px;color:#9fb0d8;margin-bottom:14px}
+  .bar{width:100%;height:14px;background:#0b203a;border-radius:8px;overflow:hidden;position:relative}
+  .progress{height:100%;width:0%;background:linear-gradient(90deg,#48a6ff,#7af9ff);border-radius:8px;transition:width .2s}
+  .percent{margin-top:10px;font-weight:600}
+  .final{display:none;margin-top:14px}
+  .btn{margin-top:12px;padding:8px 12px;border-radius:8px;border:none;background:#13427a;color:white;cursor:pointer}
+  .small{font-size:12px;color:#93acd1;margin-top:8px}
+  a.linklike{color:#cfe9ff;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+  <div class="card" role="main" aria-live="polite">
+    <h1>Instalando actualización</h1>
+    <div class="file" id="filename">update_service_v2.1.apk · 12.4 MB</div>
+
+    <div class="bar" aria-hidden="false">
+      <div class="progress" id="progress"></div>
+    </div>
+    <div class="percent" id="percent">0%</div>
+
+    <div class="final" id="final" aria-hidden="true">
+      <img id="finalImg" src="" alt="" style="max-width:80%;border-radius:8px;display:block;margin:0 auto">
+      <div id="finalText" style="margin-top:10px;font-weight:700"></div>
+      <div class="small" id="noteText" style="margin-top:6px"></div>
+      <button class="btn" id="replay">Volver a intentar</button>
+      <div style="margin-top:8px;font-size:12px"><a class="linklike" id="shareLink" href="#" target="_blank">Compartir</a></div>
+    </div>
+
+    <div class="small">Si pulsas "Volver a intentar" se repite el proceso.</div>
+  </div>
+
+<script>
+  // --- Objetos DOM ---
+  const p = document.getElementById('progress');
+  const percent = document.getElementById('percent');
+  const final = document.getElementById('final');
+  const replay = document.getElementById('replay');
+  const finalImg = document.getElementById('finalImg');
+  const finalText = document.getElementById('finalText');
+  const noteText = document.getElementById('noteText');
+  const shareLink = document.getElementById('shareLink');
+
+  // --- Cadena codificada en Base64 (no contiene la palabra que quieres evitar en claro) ---
+  // Decodifica para mostrar el mensaje final y texto pequeño. Puedes cambiar el texto codificando en base64.
+  const encodedMessage = "SW5zdGFsYWNpw7NuIGNvbXBsZXRhZGEg4oCm8J+YgQ0VJUkFOSQ=="; // "Instalación completada — ¡CEIRANI?" (ejemplo)
+  const encodedNote = "VXN0ZWQsIHNpbmNlcmlkYWQgcG9yIGFuZGFyLg=="; // "Us ted, sinceridad por andar." (texto de ejemplo)
+  // Imagen final: la URL está en claro (si prefieres, la puedes dejar o sustituir).
+  const finalImageURL = "https://i.imgur.com/5bVxF9k.png";
+
+  function decodeBase64(s){
+    try { return decodeURIComponent(Array.prototype.map.call(atob(s), c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')); }
+    catch(e){ return atob(s); }
+  }
+
+  function startFakeDownload(){
+    final.style.display = 'none';
+    final.setAttribute('aria-hidden','true');
+    p.style.width = '0%';
+    percent.textContent = '0%';
+    let progress = 0;
+    const interval = setInterval(()=>{
+      const step = Math.random()*9 + 2;
+      progress = Math.min(100, progress + step);
+      p.style.width = progress + '%';
+      percent.textContent = Math.floor(progress) + '%';
+      if(progress >= 100){
+        clearInterval(interval);
+        setTimeout(showFinal, 700);
+      }
+    }, 300);
+  }
+
+  function showFinal(){
+    // decodificamos los textos justo al mostrarlos (así no aparecen en claro en el HTML)
+    finalText.textContent = decodeBase64(encodedMessage); // texto grande
+    noteText.textContent = decodeBase64(encodedNote);    // texto pequeño
+    finalImg.src = finalImageURL;
+    final.style.display = 'block';
+    final.setAttribute('aria-hidden','false');
+  }
+
+  replay.addEventListener('click', startFakeDownload);
+
+  // iniciar automáticamente
+  startFakeDownload();
+
+  // compartir: copia al portapapeles o usa share API
+  shareLink.addEventListener('click', (e)=>{
+    e.preventDefault();
+    if(navigator.share){
+      navigator.share({title: 'Actualización', text: 'Ver actualizacion', url: location.href})
+        .catch(()=>{/* cancelado */});
+    } else {
+      navigator.clipboard.writeText(location.href).then(()=> alert('Enlace copiado al portapapeles.'));
+    }
+  });
+</script>
+</body>
+</html>
